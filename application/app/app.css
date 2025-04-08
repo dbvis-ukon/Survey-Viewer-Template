@@ -1,0 +1,74 @@
+.tabrow:hover {
+  background-color: rgb(182, 229, 255);
+  cursor: pointer;
+}
+
+.overviewTable {
+  border: 0.5px solid #e0e0e0;
+  border-radius: 20px;
+}
+
+.filterHeadline {
+  font-weight: 700;
+}
+
+.filterElementHeadline {
+  font-weight: 600;
+}
+
+.accordionItemOption {
+  font-size: 9pt;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-lines: 2;
+  max-height: 34px;
+}
+
+.accordionItem {
+  text-overflow: ellipsis;
+  min-height: 40px;
+}
+
+.filterBarHeader {
+  min-height: 32px;
+}
+
+.link {
+  cursor: pointer;
+}
+
+.link:hover{
+  cursor: pointer;
+  color: #006fee;
+}
+
+.link:hover {
+  opacity: 0.8;
+}
+
+.tableHeader {
+  top: -18px;
+}
+
+.filterTitleWrapper {
+  margin-bottom: -10px;
+  margin-top: -10px;
+}
+
+.linkIcon .iconGroup {
+  fill: rgb(54, 54, 54); /* Default color */
+  transition: fill 0.3s ease; /* Smooth transition */
+}
+
+.linkIcon:hover .iconGroup {
+  fill: #006fee; /* Hover color */
+}
+
+.filterOptionIcon {
+  cursor: pointer;
+}
+
+.filterOptionIcon:hover {
+  opacity: 0.7;
+}

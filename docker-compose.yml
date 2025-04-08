@@ -1,0 +1,15 @@
+services:
+  react-frontend:
+    container_name: survey-viewer-template
+    image: survey-viewer-template:latest
+    build:
+      context: ./application/
+      dockerfile: ./Dockerfile
+    environment:
+      NEXT_TELEMETRY_DISABLED: 1
+      PRODUCTION: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./application:/app
+      - /app/node_modules

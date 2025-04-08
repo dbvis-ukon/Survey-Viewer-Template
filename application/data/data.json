@@ -1,0 +1,38 @@
+[
+  {
+    "id": "1",
+    "title": "Paper 1",
+    "authors": "Author 1",
+    "doi": "",
+    "abstract": "Abstract 1",
+    "year": "2025",
+    "dim1": "One",
+    "dim2": ["One", "Two"],
+    "dim3": "One",
+    "paper_bib_tag": "first"
+  },
+  {
+    "id": "2",
+    "title": "Paper 2",
+    "authors": "Author 2",
+    "doi": "",
+    "abstract": "Abstract 2",
+    "year": "2025",
+    "dim1": "Two",
+    "dim2": ["Two", "Three"],
+    "dim3": "Two",
+    "paper_bib_tag": "second"
+  },
+  {
+    "id": "3",
+    "title": "Paper 3",
+    "authors": "Author 3",
+    "doi": "",
+    "abstract": "Abstract 3",
+    "year": "2025",
+    "dim1": "Three",
+    "dim2": ["Three"],
+    "dim3": "Three",
+    "paper_bib_tag": "third"
+  }
+]
