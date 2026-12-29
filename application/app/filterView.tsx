@@ -1,14 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, Dispatch } from "react";
+import React, { memo, useCallback, useState, Dispatch } from "react";
 import Image from "next/image";
-import {
-  Button,
-  Accordion,
-  AccordionItem,
-  Switch,
-  Tooltip,
-} from "@heroui/react";
+import { Accordion, Button, Switch, Tooltip } from "@heroui/react";
 
 import "./app.css";
 import { sideBarMap, columnDataIdMap } from "./tableHelper.tsx";
@@ -26,84 +20,93 @@ export interface FilterViewProps {
   setFilterOption: Dispatch<React.SetStateAction<string>>;
 }
 
+interface FilterOptionProps {
+  dimension: string;
+  value: string;
+  icon: string;
+  isOn: boolean;
+  onChange: (dimension: string, value: string, checked: boolean) => void;
+}
+
+const FilterOption = memo(function FilterOption(props: FilterOptionProps) {
+  const { dimension, value, icon, isOn, onChange } = props;
+
+  return (
+    <div className="accordionItem flex flex-row justify-between place-items-center">
+      <div className="align-middle flex flex-row gap-1">
+        <Image
+          src={`/icons/${icon}`}
+          height={20}
+          width={20}
+          alt=""
+          className="w-5 h-5 shrink-0 object-contain"
+        />
+        <div className="accordionItemOption">{value}</div>
+      </div>
+      <Switch
+        aria-label={value}
+        isSelected={isOn}
+        size="sm"
+        onChange={(checked) => onChange(dimension, value, checked)}
+      >
+        <Switch.Content>
+          <Switch.Control>
+            <Switch.Thumb />
+          </Switch.Control>
+        </Switch.Content>
+      </Switch>
+    </div>
+  );
+});
+
 export default function FilterView(props: FilterViewProps) {
-  const [filterDimensions, setFilterDimensions] = useState<string[]>([]);
-  const [selectedKeys, setSelectedKeys] = React.useState(
-    new Set(["item-Domain"])
+  const { currentFilters, setCurrentFilters } = props;
+  const [selectedKeys, setSelectedKeys] = useState(
+    // The first dimension is expanded at the beginning
+    new Set([`item-${Array.from(sideBarMap.keys())[0]}`]),
   );
   const [filterSettingsIsOpen, setFilterSettingsIsOpen] = useState(false);
-  const [currentFilters, setCurrentFilters] = [
-    props.currentFilters,
-    props.setCurrentFilters,
-  ];
-
-  useEffect(() => {
-    const map = sideBarMap;
-    setFilterDimensions(Array.from(map.keys()));
-
-    setSelectedKeys(new Set(["item-Domain"]));
-  }, []);
 
   function isSwitchOn(filter: DataFilter): boolean {
     return !currentFilters.some(
-      (f) => f.value === filter.value && f.dimension === filter.dimension
+      (f) => f.value === filter.value && f.dimension === filter.dimension,
     );
   }
 
-  function switchChanged(
-    filter: DataFilter,
-    evt: React.ChangeEvent<HTMLInputElement>
-  ) {
-    const checked = evt.target.checked;
-    let nextFilters = [...currentFilters];
+  const switchChanged = useCallback(
+    (dimension: string, value: string, checked: boolean) => {
+      setCurrentFilters((filters) => {
+        const others = filters.filter(
+          (f) => f.value !== value || f.dimension !== dimension,
+        );
 
-    if (checked) {
-      nextFilters = nextFilters.filter(
-        (f) => f.value !== filter.value || f.dimension !== filter.dimension
-      );
-    } else {
-      nextFilters.push(filter);
-    }
-    setCurrentFilters(nextFilters);
-  }
+        return checked ? others : [...others, { dimension, value }];
+      });
+    },
+    [setCurrentFilters],
+  );
 
   function getAccordionItem(dim: string) {
     const dim_data_name = columnDataIdMap.get(dim)!;
     const dMap: Map<string, string> = sideBarMap.get(dim)!;
 
-    return Array.from(dMap.keys()).map((key) => {
-      const switchFilter: DataFilter = { dimension: dim_data_name, value: key };
-      return (
-        <div
-          key={`${dim_data_name}-${key}`}
-          className="accordionItem flex flex-row justify-between place-items-center"
-        >
-          <div className="align-middle flex flex-row gap-1">
-            <Image
-              src={`/icons/${dMap.get(key)}`}
-              height={20}
-              width={20}
-              alt={key}
-            />
-            <div className="accordionItemOption">{key}</div>
-          </div>
-          <div>
-            <Switch
-              isSelected={isSwitchOn(switchFilter)}
-              onChange={(evt) => switchChanged(switchFilter, evt)}
-              size="sm"
-            />
-          </div>
-        </div>
-      );
-    });
+    return Array.from(dMap.entries()).map(([value, icon]) => (
+      <FilterOption
+        key={`${dim_data_name}-${value}`}
+        dimension={dim_data_name}
+        icon={icon}
+        isOn={isSwitchOn({ dimension: dim_data_name, value })}
+        value={value}
+        onChange={switchChanged}
+      />
+    ));
   }
 
   return (
     <>
       <FilterSettings
-        setFilterOption={props.setFilterOption}
         isOpen={filterSettingsIsOpen}
+        setFilterOption={props.setFilterOption}
         setFilteringSettingsIsOpen={setFilterSettingsIsOpen}
       />
       <div className="filterBarHeader flex flex-row justify-between place-items-center">
@@ -114,38 +117,44 @@ export default function FilterView(props: FilterViewProps) {
               Reset
             </Button>
           )}
-          <Tooltip content="Filter Settings">
-            <Image
-              className="link"
-              width={20}
-              height={20}
-              alt="Filter Settings"
-              src="/icons/default/settings.svg"
-              onClick={() => setFilterSettingsIsOpen(true)}
-            />
+          <Tooltip delay={0}>
+            <Button
+              isIconOnly
+              aria-label="Filter Settings"
+              size="sm"
+              variant="ghost"
+              onPress={() => setFilterSettingsIsOpen(true)}
+            >
+              <Image width={20} height={20} alt="" src="/icons/default/settings.svg" />
+            </Button>
+            <Tooltip.Content>Filter Settings</Tooltip.Content>
           </Tooltip>
         </div>
       </div>
 
       <Accordion
-        variant="shadow"
+        allowsMultipleExpanded
         className="mt-2"
-        selectionMode="multiple"
-        selectedKeys={selectedKeys}
-        onSelectionChange={(keys) => setSelectedKeys(keys as Set<string>)}
+        expandedKeys={selectedKeys}
+        variant="surface"
+        onExpandedChange={(keys) => setSelectedKeys(keys as Set<string>)}
       >
-        {filterDimensions.map((dim) => (
-          <AccordionItem
-            key={`item-${dim}`}
-            classNames={{
-              title: "filterElementHeadline",
-              titleWrapper: "filterTitleWrapper",
-            }}
-            aria-label={dim}
-            title={dim}
-          >
-            <div className="flex flex-col">{getAccordionItem(dim)}</div>
-          </AccordionItem>
+        {Array.from(sideBarMap.keys()).map((dim) => (
+          <Accordion.Item key={`item-${dim}`} id={`item-${dim}`}>
+            <Accordion.Heading>
+              <Accordion.Trigger aria-label={dim}>
+                <span className="filterElementHeadline">
+                  {dim}
+                </span>
+                <Accordion.Indicator />
+              </Accordion.Trigger>
+            </Accordion.Heading>
+            <Accordion.Panel>
+              <Accordion.Body>
+                <div className="flex flex-col">{getAccordionItem(dim)}</div>
+              </Accordion.Body>
+            </Accordion.Panel>
+          </Accordion.Item>
         ))}
       </Accordion>
     </>

@@ -29,15 +29,18 @@ Now you can connect your data with the icons in `tableHelper` found in `app`:
 - In `columnDataIdMap`, define which id in your data belongs to the name
 - Create maps for each dimension to link values to icons
 - In `sideBarMap`, connect the dimension names to the maps
-- Create functions for each dimension (dim1 example for string, dim2 for array)
+- Optionally, set minimum widths for your columns in `columnMinWidths`
 
-The created functions have to be imported into `overviewTable` and added as `TableCells`.
+The table columns, filters, and paper details are generated from these definitions. Dimensions that are not part of the `sideBarMap` are shown as text and cannot be filtered.
+If the values of a dimension need special treatment, adapt `getValues` in `tableData`, which also contains the search, filter, and sorting logic.
+
+On small screens, the papers are shown as cards instead of table rows, and the filters move into a side panel.
 
 Additionally, in the page file, it is possible to change the title, authors, contributing institutions, logos, date, email address, and other things.
 
 ## Starting the application
 
-After customizing the application, it is recommended to change the `PRODUCTION` value in the file `docker.compose.yml` to `true`. This will disable the code hot-reloading, which saves resources.
+After customizing the application, it is recommended to change the `PRODUCTION` value in the file `docker-compose.yml` to `true`. This will disable the code hot-reloading, which saves resources.
 
 The application can be started on a system with Docker installed by executing `docker-compose up` from a terminal/shell with the root directory of this repository as the working directory.
 

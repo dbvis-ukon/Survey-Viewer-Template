@@ -1,236 +1,162 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
-import { Navbar, Link } from "@heroui/react";
+import { Button, Drawer, Link } from "@heroui/react";
 import OverviewTable from "./overviewTable";
 import FilterView, { DataFilter } from "./filterView";
 import "./app.css";
 
+// Change authors here
+const authors = [
+  { name: "Author", affiliation: "1", href: "#", orcid: "0000-0000-0000-0000" },
+  { name: "Author", affiliation: "2", href: "#", orcid: "0000-0000-0000-0000" },
+];
+
+// Change institutions here
+const institutions = [
+  { name: "1: University 1", href: "#" },
+  { name: "2: University 2", href: "#" },
+];
+
 export default function Page() {
   const [currentFilters, setCurrentFilters] = useState<DataFilter[]>([]);
-  const [filterMode, setfilterMode] = useState("and-filter");
+  const [filtersAreOpen, setFiltersAreOpen] = useState(false);
+  const [filterMode, setFilterMode] = useState("and-filter");
 
+  useEffect(() => {
+    const storedFilterMode = window.localStorage.getItem("filterMode");
+
+    if (storedFilterMode) setFilterMode(storedFilterMode);
+  }, []);
+
+  const filterView = (
+    <FilterView
+      currentFilters={currentFilters}
+      setCurrentFilters={setCurrentFilters}
+      setFilterOption={setFilterMode}
+    />
+  );
+
+  // "shell" is defined in globals.css: the page fills the screen and only the
+  // table scrolls. On phones, the whole page scrolls instead.
   return (
-    <div
-      style={{
-        overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        height: "100vh",
-        margin: 0,
-        padding: 0,
-      }}
-    >
-      <Navbar
-        isBordered
-        position="sticky"
-        maxWidth="full"
-        className="flex flex-row justify-between items-center h-28"
-      >
+    <div className="flex min-h-dvh flex-col shell:h-dvh shell:overflow-hidden">
+      <header className="flex w-full shrink-0 flex-col gap-3 border-b border-separator bg-background px-4 py-3 shell:flex-row shell:items-center shell:gap-5 shell:px-6">
         {/* Add logos here */}
-        <div
-          className="flex-col flex items-center justify-center gap-4 w-[200px] h-full"
-          style={{
-            backgroundColor: "black",
-            color: "white",
-          }}
-        >
-          <div className="flex flex-row gap-3">Logo Area</div>
+        <div className="flex h-14 w-[200px] shrink-0 items-center justify-center bg-black text-white shell:h-20">
+          Logo Area
         </div>
-        <div className="flex-grow min-w-0 px-3 text-left">
+        <div className="min-w-0 flex-1 text-left">
           {/* Change name here */}
-          <h1
-            className="font-bold dark:text-white truncate"
-            style={{
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              fontSize: "clamp(16px, 2.5vw, 2rem)",
-            }}
-          >
+          <h1 className="text-xl font-bold leading-tight text-balance dark:text-white lg:text-2xl xl:text-3xl">
             Survey Viewer Template
           </h1>
-          <div
-            className="text-base gap-1 flex flex-row text-gray-700 truncate"
-            style={{
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              fontSize: "clamp(10px, 1.0vw, 1rem)",
-            }}
-          >
-            {/* Change authors here */}
-            <div className="flex place-items-center">
-              <Link
-                style={{
-                  marginLeft: "3px",
-                  fontSize: "clamp(10px, 1.0vw, 1rem)",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-                color="foreground"
-                className="link"
-                href="#"
-                target="_blank"
+          <div className="mt-2 flex flex-wrap gap-x-1.5 gap-y-1 text-xs text-gray-700 xl:text-sm">
+            {authors.map((author, i) => (
+              <span
+                key={i}
+                className="inline-flex items-center whitespace-nowrap"
               >
-                Author<sup>1</sup>
-              </Link>
-              <a href="https://orcid.org/0000-0000-0000-0000" target="_blank">
-                <Image
+                <a className="link" href={author.href} target="_blank">
+                  {author.name}
+                  <sup>{author.affiliation}</sup>
+                </a>
+                <a
                   className="ml-1"
-                  width={14}
-                  height={14}
-                  alt="orcid"
-                  src="/icons/default/orcid.svg"
-                />
-              </a>
-              ,
-            </div>
-            <div className="flex place-items-center">
-              <Link
-                style={{
-                  fontSize: "clamp(10px, 1.0vw, 1rem)",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                }}
-                color="foreground"
-                className="link"
-                href="#"
-                target="_blank"
-              >
-                Author<sup>2</sup>
-              </Link>
-              <a href="https://orcid.org/0000-0000-0000-0000" target="_blank">
-                <Image
-                  className="ml-1"
-                  width={14}
-                  height={14}
-                  alt="orcid"
-                  src="/icons/default/orcid.svg"
-                />
-              </a>
-            </div>
+                  href={`https://orcid.org/${author.orcid}`}
+                  target="_blank"
+                >
+                  <Image
+                    alt={`ORCID of ${author.name}`}
+                    height={14}
+                    src="/icons/default/orcid.svg"
+                    width={14}
+                  />
+                </a>
+                {i < authors.length - 1 && ","}
+              </span>
+            ))}
           </div>
-          {/* Change institutions here */}
-          <p>
-            <Link
-              style={{
-                marginLeft: "3px",
-                fontSize: "clamp(10px, 0vw, 0.7rem)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-              className="text-xs text-gray-700 link"
-              color="foreground"
-              href="#"
-              target="_blank"
-            >
-              1: University 1
-            </Link>{" "}
-            &nbsp;{" "}
-            <Link
-              style={{
-                fontSize: "clamp(10px, 0vw, 0.7rem)",
-                whiteSpace: "nowrap",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-              }}
-              className="text-xs text-gray-700 link"
-              color="foreground"
-              href="#"
-              target="_blank"
-            >
-              2: University 2
-            </Link>
-          </p>
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[0.7rem] text-gray-700">
+            {institutions.map((institution) => (
+              <a
+                key={institution.name}
+                className="link"
+                href={institution.href}
+                target="_blank"
+              >
+                {institution.name}
+              </a>
+            ))}
+          </div>
         </div>
-      </Navbar>
+      </header>
 
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "row",
-          flex: 1,
-          overflow: "hidden",
-        }}
-      >
-        <aside
-          style={{
-            flex: "0 0 240px",
-            borderRight: "1px solid #ccc",
-            backgroundColor: "#f9f9f9",
-            padding: "1rem",
-            overflowY: "auto",
-          }}
-        >
-          <FilterView
-            setFilterOption={setfilterMode}
-            currentFilters={currentFilters}
-            setCurrentFilters={setCurrentFilters}
-          />
+      <div className="flex flex-1 flex-row shell:min-h-0">
+        <aside className="hidden w-60 shrink-0 overflow-y-auto border-r border-[#ccc] bg-[#f9f9f9] p-4 shell:lg:block">
+          {filterView}
         </aside>
-        <main
-          style={{
-            flex: 1,
-            padding: "1rem",
-            overflowY: "hidden",
-            overflowX: "hidden",
-          }}
-        >
+        <main className="flex min-w-0 flex-1 flex-col p-4 shell:min-h-0">
           <OverviewTable
-            setFilterMode={setfilterMode}
-            filterMode={filterMode}
             currentFilters={currentFilters}
-            setCurrentFilters={setCurrentFilters}
+            filterMode={filterMode}
+            onOpenFilters={() => setFiltersAreOpen(true)}
           />
         </main>
       </div>
-      <footer
-        style={{
-          backgroundColor: "#f2f2f2",
-          padding: "0.8rem",
-          textAlign: "center",
-          flexShrink: 0,
-          boxShadow: "0 -1px 3px rgba(0, 0, 0, 0.1)",
-          zIndex: 100,
-        }}
-        className="flex text-xs flex-row justify-between items-center"
+
+      {/* Below the dialogs (200), as the filter settings open on top of it */}
+      <Drawer.Backdrop
+        isOpen={filtersAreOpen}
+        style={{ zIndex: 190 }}
+        onOpenChange={setFiltersAreOpen}
       >
+        <Drawer.Content placement="left">
+          <Drawer.Dialog aria-label="Filters" className="p-4">
+            <Drawer.Body>{filterView}</Drawer.Body>
+            <Drawer.Footer>
+              <Button fullWidth onPress={() => setFiltersAreOpen(false)}>
+                Show results
+              </Button>
+            </Drawer.Footer>
+          </Drawer.Dialog>
+        </Drawer.Content>
+      </Drawer.Backdrop>
+
+      <footer className="z-[100] flex shrink-0 flex-wrap items-center justify-center gap-x-6 gap-y-2 bg-[#f2f2f2] p-[0.8rem] text-xs shadow-[0_-1px_3px_rgba(0,0,0,0.1)] md:justify-between">
         {/* Change date of last update here */}
         <div>Last Update: xx.xx.xxxx</div>
         <div className="flex items-center gap-1">
-          Survey Viewer Template by <Link
-              className="text-xs text-gray-700 link"
-              color="foreground"
-              href="https://www.vis.uni-konstanz.de/en/members/joos"
-              target="_blank"
-            >
-              Lucas Joos
-            </Link>
-          <a href="https://github.com/dbvis-ukon/Survey-Viewer-Template" target="_blank">
+          Survey Viewer Template by
+          <Link
+            className="link text-xs"
+            href="https://www.vis.uni-konstanz.de/en/members/joos"
+            target="_blank"
+          >
+            Lucas Joos
+          </Link>
+          <a
+            href="https://github.com/dbvis-ukon/Survey-Viewer-Template"
+            target="_blank"
+          >
             <Image
-              width={14}
+              alt="GitHub"
               height={14}
-              alt="github"
               src="/icons/default/github.svg"
+              width={14}
             />
           </a>
         </div>
-        <div className="flex space-x-4">
-          {/* Change email here */}
-          <Link className="link" href="mailto:mail@mail.com" target="_blank">
-            <Image
-              width={18}
-              height={18}
-              alt="email"
-              src="/icons/default/email.svg"
-            />
-          </Link>
-        </div>
+        {/* Change email here */}
+        <Link className="link" href="mailto:mail@mail.com" target="_blank">
+          <Image
+            alt="Email"
+            height={18}
+            src="/icons/default/email.svg"
+            width={18}
+          />
+        </Link>
       </footer>
     </div>
   );

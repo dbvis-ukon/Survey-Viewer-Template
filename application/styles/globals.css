@@ -1,3 +1,12 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/* Enough room for a full-screen layout in which only the table scrolls. Smaller
+   screens (phones in both orientations) get a scrolling page with cards; keep
+   the opposite media query in app.css in sync. */
+@custom-variant shell (@media (width >= 768px) and (height >= 480px));
+
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}

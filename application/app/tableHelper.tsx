@@ -1,7 +1,5 @@
 "use client";
 
-import Image from "next/image";
-import { Tooltip } from "@heroui/react";
 import "./app.css";
 
 export const glyphSize = 25;
@@ -15,6 +13,15 @@ export const tableDim = [
   "Dimension 2",
   "Dimension 3",
 ];
+
+// Shown as plain text, all other dimensions are shown as icons
+export const textColumns = ["Title", "Authors", "Year"];
+
+// Put your own size requirements here
+export const columnMinWidths: Record<string, string> = {
+  Title: "300px",
+  Authors: "200px",
+};
 
 export interface tableEntry {
   id: string;
@@ -66,42 +73,38 @@ export const sideBarMap = new Map([
   ["Dimension 3", dim3Map],
 ]);
 
-// Put your own functions here
-export function getDim1Cell(dim1: string) {
-  return (
-    <Tooltip content={dim1}>
-      <Image
-        src={"/icons/" + dim1Map.get(dim1)}
-        height={glyphSize}
-        width={glyphSize}
-        alt={dim1}
-      />
-    </Tooltip>
-  );
+export interface Glyph {
+  label: string;
+  src: string;
 }
 
-export function getDim2Cell(dim2: string[]) {
-  return dim2.map((d) => (
-    <Tooltip content={d} key={d}>
-      <Image
-        src={"/icons/" + dim2Map.get(d)}
-        height={glyphSize}
-        width={glyphSize}
-        alt={d}
-      />
-    </Tooltip>
-  ));
+/** Icons for the given values of a table column. */
+export function getGlyphs(column: string, values: string[]): Glyph[] {
+  const icons = sideBarMap.get(column);
+
+  return values.flatMap((label) => {
+    const icon = icons?.get(label);
+
+    return icon ? [{ label, src: `/icons/${icon}` }] : [];
+  });
 }
 
-export function getDim3Cell(dim3: string) {
+export function GlyphImage({
+  glyph,
+  size = glyphSize,
+}: {
+  glyph: Glyph;
+  size?: number;
+}) {
+  // The icons are static SVGs, which next/image would not optimize anyway
   return (
-    <Tooltip content={dim3}>
-      <Image
-        src={"/icons/" + dim3Map.get(dim3)}
-        height={glyphSize}
-        width={glyphSize}
-        alt={dim3}
-      />
-    </Tooltip>
+    <img
+      src={glyph.src}
+      height={size}
+      width={size}
+      alt={glyph.label}
+      className="shrink-0 object-contain"
+      style={{ width: size, height: size, maxWidth: "none" }}
+    />
   );
 }
